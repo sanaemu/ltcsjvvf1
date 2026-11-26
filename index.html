@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>乱涂彩世界神明娘本命测试</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+  :root{
+    --bg:#131526;
+    --panel:#1D2036;
+    --card:#262A44;
+    --card-hover:#2E3354;
+    --line:#363B5C;
+    --text:#F4F1E8;
+    --text-sub:#9BA0C2;
+    --gold:#F2A65A;
+    --coral:#E86A6A;
+    --teal:#6EC6B8;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+
+  /* ===== 通用视图切换 ===== */
+  .view{display:none}
+  .view.active{display:block}
+
+  /* ===== 开始页 ===== */
+  .hero{text-align:center;padding:48px 20px 28px}
+  .hero .eyebrow{
+    display:inline-block;font-size:13px;letter-spacing:.28em;color:var(--gold);
+    border:1px solid var(--line);border-radius:999px;padding:6px 16px;margin-bottom:22px;
+  }
+  .hero h1{font-size:clamp(30px,5vw,46px);font-weight:900;letter-spacing:.04em;line-height:1.2}
+  .hero h1 .vs{color:var(--coral)}
+  .hero p{margin-top:14px;color:var(--text-sub);font-size:15px;line-height:1.8}
+  .hero .count{color:var(--gold);font-weight:700}
+
+  .setup{
+    max-width:620px;margin:34px auto 0;background:var(--panel);
+    border:1px solid var(--line);border-radius:var(--radius);padding:26px;
+  }
+  .setup h2{font-size:15px;font-weight:700;margin-bottom:16px;color:var(--text)}
+
+  /* 分类勾选 */
+  .cat-group{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+  .cat-check{
+    border:1px solid var(--line);background:var(--card);
+    border-radius:14px;padding:13px 14px;cursor:pointer;transition:.18s;
+    display:flex;align-items:center;gap:10px;
+  }
+  .cat-check input{accent-color:var(--gold);width:16px;height:16px;cursor:pointer}
+  .cat-check .cat-name{font-size:14px;font-weight:700}
+  .cat-check .cat-num{font-size:12px;color:var(--text-sub);margin-left:auto}
+  .cat-check.off{opacity:.45}
+
+  .play-options{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+  .play-opt{
+    flex:1;min-width:110px;border:1px solid var(--line);background:var(--card);
+    border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;transition:.18s;
+  }
+  .play-opt .num{font-size:26px;font-weight:900;color:var(--text)}
+  .play-opt .desc{font-size:12px;color:var(--text-sub);margin-top:6px}
+  .play-opt.selected{border-color:var(--gold);background:#33304A}
+  .play-opt.selected .num{color:var(--gold)}
+  .start-btn{
+    display:block;width:100%;margin-top:22px;border:none;cursor:pointer;
+    background:var(--gold);color:#1A1408;font-size:17px;font-weight:700;
+    padding:15px;border-radius:14px;letter-spacing:.08em;transition:.18s;
+  }
+  .start-btn:hover{filter:brightness(1.08)}
+  .resume-btn{
+    display:block;width:100%;margin-top:12px;border:1px solid var(--teal);cursor:pointer;
+    background:transparent;color:var(--teal);font-size:15px;font-weight:700;
+    padding:13px;border-radius:14px;letter-spacing:.06em;transition:.18s;
+  }
+  .resume-btn:hover{background:rgba(110,198,184,.12)}
+  .rules{margin-top:18px;font-size:13px;color:var(--text-sub);line-height:1.9}
+  .rules li{margin-left:18px}
+
+  /* ===== 对决页 ===== */
+  .battle-top{display:flex;align-items:center;gap:16px;margin:10px 0 22px}
+  .progress{flex:1;height:8px;background:var(--panel);border-radius:999px;overflow:hidden}
+  .progress .bar{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--coral));border-radius:999px;transition:width .25s}
+  .battle-meta{font-size:13px;color:var(--text-sub);white-space:nowrap}
+  .battle-meta b{color:var(--text)}
+  .settled-tip{display:flex;flex-direction:column;gap:6px;margin:0 0 18px}
+  .settled-tip:empty{display:none}
+  .settled-item{font-size:13px;color:var(--teal)}
+  .settled-item b{color:var(--text);font-weight:700}
+
+  .arena{display:grid;grid-template-columns:1fr 72px 1fr;gap:18px;align-items:stretch}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;cursor:pointer;transition:.18s;text-align:center;position:relative;
+    display:flex;flex-direction:column;
+  }
+  .card:hover{background:var(--card-hover);transform:translateY(-4px);border-color:#4A507A}
+  .card .img-box{
+    flex:1;background:var(--panel);border-radius:14px;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;min-height:280px;
+  }
+  .card img{width:100%;height:100%;object-fit:contain;display:block}
+  .card .placeholder{font-size:46px;font-weight:900;color:var(--text-sub)}
+  .card .tag{margin-top:14px;font-size:12px;letter-spacing:.14em;color:var(--gold)}
+  .card .name{margin-top:6px;font-size:21px;font-weight:900}
+  .card .sub{margin-top:4px;font-size:12px;color:var(--text-sub)}
+  .card .side-tag{
+    position:absolute;top:12px;left:12px;font-size:11px;letter-spacing:.12em;
+    color:var(--text-sub);border:1px solid var(--line);border-radius:999px;padding:4px 10px;
+    background:var(--panel);
+  }
+  .card .cat-tag{
+    position:absolute;top:12px;right:12px;font-size:11px;letter-spacing:.08em;
+    color:var(--text-sub);border:1px solid var(--line);border-radius:999px;padding:4px 10px;
+    background:var(--panel);
+  }
+
+  .vs-badge{
+    align-self:center;width:62px;height:62px;border-radius:50%;
+    border:2px solid var(--coral);color:var(--coral);font-weight:900;font-size:18px;
+    display:flex;align-items:center;justify-content:center;letter-spacing:.05em;
+    background:var(--bg);
+  }
+  .battle-actions{display:flex;justify-content:center;gap:12px;margin-top:26px;flex-wrap:wrap}
+  .ghost-btn{
+    background:transparent;border:1px solid var(--line);color:var(--text-sub);
+    padding:11px 22px;border-radius:12px;font-size:14px;cursor:pointer;transition:.18s;
+  }
+  .ghost-btn:hover{color:var(--text);border-color:var(--text-sub)}
+  .ghost-btn:disabled{opacity:.35;cursor:not-allowed}
+  .draw-btn{
+    background:transparent;border:1px solid var(--teal);color:var(--teal);
+    padding:11px 22px;border-radius:12px;font-size:14px;cursor:pointer;transition:.18s;
+  }
+  .draw-btn:hover{background:rgba(110,198,184,.12)}
+  .danger-btn{
+    background:transparent;border:1px solid var(--coral);color:var(--coral);
+    padding:11px 18px;border-radius:12px;font-size:13px;cursor:pointer;transition:.18s;
+  }
+  .danger-btn:hover{background:rgba(232,106,106,.1)}
+  .hint{margin-top:14px;text-align:center;font-size:12px;color:var(--text-sub)}
+
+  /* ===== 结果页 ===== */
+  .result-head{text-align:center;padding:20px 0 10px}
+  .result-head h1{font-size:clamp(26px,4vw,36px);font-weight:900}
+  .result-head p{margin-top:8px;color:var(--text-sub);font-size:14px}
+
+  .rank-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 16px}
+  .rank-card{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+  .rank-card .badge{
+    background:var(--panel);color:var(--text-sub);font-weight:900;font-size:20px;
+    border:1px solid var(--line);border-radius:10px;padding:8px 0;margin-bottom:10px;letter-spacing:.05em;
+  }
+  .rank-card.top1 .badge{color:var(--gold);border-color:var(--gold)}
+  .rank-card.top2 .badge{color:#D8DCE8;border-color:#D8DCE8}
+  .rank-card.top3 .badge{color:#D99A6A;border-color:#D99A6A}
+  .rank-card .avatar{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;
+  }
+  .rank-card .avatar img{width:100%;height:100%;object-fit:contain}
+  .rank-card .name{margin-top:10px;font-size:17px;font-weight:700;color:var(--text)}
+  .rank-card .tag{font-size:11px;color:var(--gold);margin-top:3px;letter-spacing:.08em}
+  .rank-card.big{grid-column:span 2}
+  .rank-card.big .name{font-size:20px}
+
+  .skip-btn{
+    margin-top:12px;border:1px solid var(--line);background:transparent;color:var(--text-sub);
+    font-size:12px;padding:8px 10px;border-radius:10px;cursor:pointer;transition:.18s;font-family:inherit;
+  }
+  .skip-btn:hover{color:var(--coral);border-color:var(--coral);background:rgba(232,106,106,.1)}
+
+  .result-actions{display:flex;justify-content:center;gap:14px;margin-top:32px;flex-wrap:wrap}
+
+  /* ===== 响应式 ===== */
+  @media (max-width:768px){
+    .arena{grid-template-columns:1fr;gap:14px}
+    .vs-badge{margin:0 auto}
+    .card .img-box{min-height:220px}
+    .rank-grid{grid-template-columns:repeat(2,1fr);gap:18px 12px}
+    .rank-card.big{grid-column:span 1}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 视图：开始 ===== -->
+  <section class="view active" id="view-start">
+    <div class="hero">
+      <span class="eyebrow">CHARACTER SHOWDOWN</span>
+      <h1>乱涂彩世界<br><span class="vs">神明娘本命测试</span></h1>
+      <p>共 <span class="count" id="totalCount">0</span> 位角色轮番上场，每次在左右两人之间选出你更喜欢的一位，<br>对比结束后按你的偏好先后生成本命榜。</p>
+    </div>
+    <div class="setup">
+      <h2>参与排序的神明（可按稀有度勾选）</h2>
+      <div class="cat-group" id="catGroup"></div>
+
+      <h2 style="margin-top:22px">你想排出哪个榜单？</h2>
+      <div class="play-options" id="playOptions">
+        <div class="play-opt" data-n="5">
+          <div class="num">5</div>
+          <div class="desc">前五名本命</div>
+        </div>
+        <div class="play-opt selected" data-n="7">
+          <div class="num">7</div>
+          <div class="desc">前七名本命</div>
+        </div>
+        <div class="play-opt" data-n="10">
+          <div class="num">10</div>
+          <div class="desc">前十名本命</div>
+        </div>
+        <div class="play-opt" data-n="0">
+          <div class="num">全</div>
+          <div class="desc">完整排名</div>
+        </div>
+      </div>
+      <button class="start-btn" id="startBtn">开始对决</button>
+      <button class="resume-btn" id="resumeBtn" style="display:none">继续上次未完成的进度</button>
+      <ul class="rules">
+        <li>系统在同一组里随机抽出两位角色，点选你更喜欢的一位，败者归入胜者名下。</li>
+        <li>拿不定主意可选平局，双方视为相等，最终排名并列。</li>
+        <li>点错了可以用「上一步」撤销；也可以把某位角色从候选里剔除。</li>
+        <li>对比结束后按你的偏好先后排出选定数量的榜单。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== 视图：对决 ===== -->
+  <section class="view" id="view-battle">
+    <div class="battle-top">
+      <div class="progress" id="progressWrap" style="display:none"><div class="bar" id="progressBar"></div></div>
+      <div class="battle-meta">已对比 <b id="doneCount">0</b> 次</div>
+    </div>
+    <div class="settled-tip" id="settledTip"></div>
+    <div class="arena" id="arena"></div>
+    <div class="battle-actions">
+      <button class="ghost-btn" id="undoBtn">上一步（撤销）</button>
+      <button class="draw-btn" id="drawBtn">平局 · 都喜欢</button>
+      <button class="danger-btn" id="excludeBothBtn">两个都排除</button>
+      <button class="ghost-btn" id="randomBtn">本题随便选</button>
+      <button class="ghost-btn" id="randomAllBtn">累了，之后全自动</button>
+      <button class="ghost-btn" id="earlyEndBtn">提前结束，查看排名</button>
+    </div>
+    <div class="hint">← 选左边 · → 选右边 · 空格 平局 · Backspace 撤销上一步</div>
+  </section>
+
+  <!-- ===== 视图：结果 ===== -->
+  <section class="view" id="view-result">
+    <div class="result-head">
+      <h1>本命排行榜</h1>
+      <p id="resultSummary"></p>
+    </div>
+    <div class="rank-grid" id="topList"></div>
+    <div class="result-actions">
+      <button class="ghost-btn" id="restartBtn">重新开始</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ===== 角色数据（称号 + 名字 + 图片 + 分类） ===== */
+/* cat: main 主神 / up 史诗UP / home 史诗常驻 / elite 精英 */
+const RAW = [
+  ["摇摇车管理员", "潘潘", "https://user61076.cn.imgto.link/public/20261125/de9188403703fc89d803a714-segment.avif", "elite"],
+  ["易炸充电宝", "托莉", "https://user61076.cn.imgto.link/public/20261125/0b4b33aa51f21873402297a5-segment.avif", "home"],
+  ["饮茶收租", "龙三", "https://user61076.cn.imgto.link/public/20261125/32d8544de5064db1ea685a7c-segment.avif", "home"],
+  ["游戏肝帝", "烟雾镜", "https://user61076.cn.imgto.link/public/20261125/73b1c7a30940737497806927-segment.avif", "main"],
+  ["元气偶像", "丘比特", "https://user61076.cn.imgto.link/public/20261125/b350d72e9183add77c3b4bec-segment.avif", "home"],
+  ["真正的马猴烧酒", "芙蕾雅", "https://user61076.cn.imgto.link/public/20261125/5519abd6c623b6660d0f2d56-segment.avif", "main"],
+  ["最后的骑士", "莫莉甘", "https://user61076.cn.imgto.link/public/20261125/e3a632ca2056f11e31de33f5-segment.avif", "home"],
+  ["摇滚要华丽", "米迦", "https://user61076.cn.imgto.link/public/20261125/2fb0b7e634d5c19d3d0de763-segment.avif", "elite"],
+  ["行走的校规", "伊邪娜美", "https://user61076.cn.imgto.link/public/20261125/47e86fd3875c82ee768e16b5-segment.avif", "main"],
+  ["戏精大副", "厄莉", "https://user61076.cn.imgto.link/public/20261125/99a952465c78bfd29756e012-segment.avif", "up"],
+  ["涂鸦之神", "希尔米", "https://user61076.cn.imgto.link/public/20261125/b2792f187d94722291df9e4f-segment.avif", "elite"],
+  ["双生财神", "利芝", "https://user61076.cn.imgto.link/public/20261125/aa3a651484efe91e974b6909-segment.avif", "main"],
+  ["双生财神", "利是", "https://user61076.cn.imgto.link/public/20261125/24f2583e66084d7ce96a71e2-segment.avif", "main"],
+  ["识饮识食", "灶君", "https://user61076.cn.imgto.link/public/20261125/01f841db42f0d2b0a907d4e9-segment.avif", "main"],
+  ["时髦买手", "贝斯特", "https://user61076.cn.imgto.link/public/20261125/ed9863dc3ae97e3d88d7c220-segment.avif", "elite"],
+  ["神机妙算", "黄小仙", "https://user61076.cn.imgto.link/public/20261125/612a6b714b3b04c3e1eed9e1-segment.avif", "up"],
+  ["闪电板女", "雷米", "https://user61076.cn.imgto.link/public/20261125/8c3bd8d79732039ad1ea9a9f-segment.avif", "elite"],
+  ["沙滩王牌", "忒提丝", "https://user61076.cn.imgto.link/public/20261125/ac9b6bd206b8d4d31b348a6f-segment.avif", "up"],
+  ["森林女巫", "薇薇安", "https://user61076.cn.imgto.link/public/20261125/04d76be3d52f5b5c5c12f1ad-segment.avif", "elite"],
+  ["热血海盗", "阿瑞思", "https://user61076.cn.imgto.link/public/20261125/1bcf26e6383d883561984ad6-segment.avif", "up"],
+  ["派对局长", "米诺华", "https://user61076.cn.imgto.link/public/20261125/8690bf13210b44ebf58c666e-segment.avif", "elite"],
+  ["魔鬼教练", "海克力斯", "https://user61076.cn.imgto.link/public/20261125/176bd81d5bb497356c47678e-segment.avif", "elite"],
+  ["灵感菇", "塔芙努特", "https://user61076.cn.imgto.link/public/20261125/5f721f835ada87eddee00034-segment.avif", "up"],
+  ["凉茶档主", "孟婆", "https://user61076.cn.imgto.link/public/20261125/a31250acc23bc189479b908a-segment.avif", "up"],
+  ["狂欢！狂欢！", "蒂尔妮", "https://user61076.cn.imgto.link/public/20261125/2edb531efce5d2fc0ac3fb87-segment.avif", "up"],
+  ["海的女王", "波塞冬", "https://user61076.cn.imgto.link/public/20261125/5e1bc5faffb65094bfc4d012-segment.avif", "home"],
+  ["海岸防线", "希娜", "https://user61076.cn.imgto.link/public/20261125/f307c392685e67c13a4b9d72-segment.avif", "up"],
+  ["股市的保护神", "奥丁", "https://user61076.cn.imgto.link/public/20261125/f2b9563024abbcec63495481-segment.avif", "main"],
+  ["功夫电波龙", "赤珑", "https://user61076.cn.imgto.link/public/20261125/4db80bc41b58f53762cadf97-segment.avif", "up"],
+  ["反派工头", "莉莉丝", "https://user61076.cn.imgto.link/public/20261125/64386daa94ff3e19e91306a3-segment.avif", "up"],
+  ["灯笼匠人", "嫦娥", "https://user61076.cn.imgto.link/public/20261125/c2f27b9532f716f6340e4a54-segment.avif", "up"],
+  ["捣蛋之神", "洛琪", "https://user61076.cn.imgto.link/public/20261125/d41ae405ea8b4bba1e6ba744-segment.avif", "elite"],
+  ["大梦想家", "阿什塔尔", "https://user61076.cn.imgto.link/public/20261125/e4c3974ffdebb71e30e7987d-segment.avif", "main"],
+  ["打工恶魔", "丹塔莉", "https://user61076.cn.imgto.link/public/20261125/93f9d375864f83087da3ffb2-segment.avif", "elite"],
+  ["吃货殿下", "洛天依", "https://user61076.cn.imgto.link/public/20261125/445b71e470eadeed87031b61-segment.avif", "up"],
+  ["超模美神", "维纳斯", "https://user61076.cn.imgto.link/public/20261125/1f8506afbdd9b6d815ccfb1d-segment.avif", "main"],
+  ["暴走悠悠球", "月读", "https://user61076.cn.imgto.link/public/20261125/dc3b85768f7938f3e2284820-segment.avif", "home"],
+  ["啊！菠萝！", "阿波萝", "https://user61076.cn.imgto.link/public/20261125/12d8bc44596dc66320673992-segment.avif", "home"],
+  ["阿宅会长", "天照", "https://user61076.cn.imgto.link/public/20261125/9bce5b082978df267971af9c-segment.avif", "up"],
+  ["winwin", "霓可", "https://user61076.cn.imgto.link/public/20261125/ec32a067c046de805b8978aa-winwin.avif", "home"],
+  ["mini账本", "雅典娜", "https://user61076.cn.imgto.link/public/20261125/131a96c16ebcf4c94bcc506b-mini.avif", "main"],
+  ["“料理天才”", "贡璐", "https://user61076.cn.imgto.link/public/20261125/77dcb27fa0fe2bc48b84dda4-segment.avif", "elite"],
+  ["披萨圣女", "狄安娜", "https://user61076.cn.imgto.link/public/20261125/61135d3d5e8b4bdb27f991bb-segment.avif", "home"]
+];
+
+const CATS = [
+  { key:"main", label:"主神" },
+  { key:"up", label:"史诗神明（UP）" },
+  { key:"home", label:"史诗神明（常驻）" },
+  { key:"elite", label:"精英神明" }
+];
+
+const chars = RAW.map((r, i) => ({
+  id: i, tag: r[0], name: r[1], img: r[2], cat: r[3]
+}));
+
+/* ===== 排序树节点（移植自 uzkk SortNode） ===== */
+class SortNode {
+  constructor(base){
+    this.id = base.id;
+    this.tag = base.tag;
+    this.name = base.name;
+    this.img = base.img;
+    this.cat = base.cat;
+    this.isEven = false;
+    this.parent = null;
+    this.children = [];
+  }
+  clone(){
+    return new SortNode(this);
+  }
+  level(){
+    return this.parent ? this.parent.level() + 1 : 0;
+  }
+  add(child, doEvenAction){
+    if (child.parent){
+      const i = child.parent.children.indexOf(child);
+      if (i > -1) child.parent.children.splice(i, 1);
+    }
+    if (doEvenAction){
+      const copies = this.children.splice(0, this.children.length);
+      for (let i = copies.length - 1; i >= 0; i--){
+        copies[i].parent = child;
+      }
+      child.children.push(...copies);
+    }
+    this.children.push(child);
+    child.parent = this;
+  }
+  remove(){
+    while (this.children.length > 0){
+      this.parent.add(this.children[0], false);
+    }
+    const i = this.parent.children.indexOf(this);
+    if (i > -1) this.parent.children.splice(i, 1);
+  }
+  findById(id){
+    if (this.id === id) return this;
+    for (const c of this.children){
+      const r = c.findById(id);
+      if (r) return r;
+    }
+    return null;
+  }
+}
+
+/* ===== 状态 ===== */
+const state = {
+  root: null,
+  pair: null,
+  done: 0,
+  ranknum: 7,
+  cats: { main:true, up:true, home:true, elite:true },
+  stack: [],
+  currentRank: 0
+};
+
+const SETTINGS_KEY = "ctss.settings.v1";
+const PROGRESS_KEY = "ctss.progress.v1";
+
+/* ===== 工具 ===== */
+function shuffle(arr){
+  for (let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function selectedChars(){
+  return chars.filter(c => state.cats[c.cat]);
+}
+
+/* ===== 视图切换 ===== */
+function showView(name){
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + name).classList.add("active");
+}
+
+/* ===== 树快照（撤销 / 存档） ===== */
+function serializeTree(node){
+  return { id: node.id, even: node.isEven, ch: node.children.map(serializeTree) };
+}
+function buildTreeFromData(data){
+  const root = new SortNode({ id:-1, tag:"", name:"", img:"", cat:"" });
+  data.ch.forEach(d => root.add(deserNode(d), false));
+  return root;
+}
+function deserNode(d){
+  const base = chars.find(x => x.id === d.id);
+  const n = new SortNode(base);
+  n.isEven = d.even;
+  d.ch.forEach(cd => n.add(deserNode(cd), false));
+  return n;
+}
+function snapshot(){
+  return {
+    root: serializeTree(state.root),
+    pair: state.pair ? [state.pair[0].id, state.pair[1].id] : null,
+    done: state.done
+  };
+}
+function restoreSnapshot(snap){
+  state.root = buildTreeFromData(snap.root);
+  state.done = snap.done;
+  state.pair = snap.pair ? [state.root.findById(snap.pair[0]), state.root.findById(snap.pair[1])] : null;
+}
+
+/* ===== 配对：在同一父节点的 children 内随机抽两位（移植 uzkk ask） ===== */
+function ask(node, pair){
+  if (pair){
+    const left = node.findById(pair[0].id);
+    const right = node.findById(pair[1].id);
+    if (left && right) return [left, right];
+  }
+  if (node.children.length === 0) return false;
+  if (node.children.length === 1){
+    state.currentRank = node.level() + 1;
+    return ask(node.children[0]);
+  }
+  const both = [0, 0];
+  while (both[0] === both[1]){
+    both[0] = Math.floor(Math.random() * node.children.length);
+    both[1] = Math.floor(Math.random() * node.children.length);
+  }
+  return [node.children[both[0]], node.children[both[1]]];
+}
+
+function getNextPair(back){
+  const next = ask(state.root, back ? state.pair : null);
+  if (!next) return false;
+  // 排名数有限时，超出目标名次的分支不再出题
+  if (state.ranknum !== 0 && next[1].level() > state.ranknum) return false;
+  state.pair = next;
+  return true;
+}
+
+/* ===== 对决渲染 ===== */
+function catLabel(key){
+  const c = CATS.find(x => x.key === key);
+  return c ? c.label : "";
+}
+
+function cardHTML(c, side){
+  const label = side === "0" ? "左边" : "右边";
+  return (
+    '<div class="card" data-side="' + side + '">' +
+      '<span class="side-tag">选' + label + '</span>' +
+      '<span class="cat-tag">' + catLabel(c.cat) + '</span>' +
+      '<div class="img-box">' +
+        '<img src="' + c.img + '" alt="' + c.name + '" onerror="this.style.display=\'none\'">' +
+      '</div>' +
+      '<div class="tag">' + c.tag + '</div>' +
+      '<div class="name">' + c.name + '</div>' +
+      '<button class="skip-btn" data-skip="' + side + '">不再出现 TA</button>' +
+    '</div>'
+  );
+}
+
+function renderArena(){
+  const [a, b] = state.pair;
+  document.getElementById("arena").innerHTML =
+    cardHTML(a, "0") +
+    '<div class="vs-badge">VS</div>' +
+    cardHTML(b, "1");
+  document.querySelectorAll("#arena .card").forEach(el => {
+    el.addEventListener("click", () => pick(parseInt(el.dataset.side, 10)));
+  });
+  document.querySelectorAll("#arena .skip-btn").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      exclude([parseInt(btn.dataset.skip, 10)]);
+    });
+  });
+  document.getElementById("undoBtn").disabled = state.stack.length === 0;
+  updateProgress();
+}
+
+/* 沿最左链取已锁定名次：只有某层仅剩唯一幸存角色时，该角色才算锁定 */
+function settledList(){
+  const list = [];
+  let node = state.root;
+  while (node && node.children.length === 1){
+    node = node.children[0];
+    list.push(node);
+  }
+  return list;
+}
+
+function updateProgress(){
+  document.getElementById("doneCount").textContent = state.done;
+  const target = state.ranknum === 0 ? remainingCount() : Math.min(state.ranknum, remainingCount());
+  const list = settledList();
+  const wrap = document.getElementById("progressWrap");
+  const tip = document.getElementById("settledTip");
+  if (target > 0 && list.length > 0){
+    wrap.style.display = "";
+    const pct = Math.min(100, list.length / target * 100);
+    document.getElementById("progressBar").style.width = pct + "%";
+    tip.innerHTML = list.slice(0, target).map((c, i) =>
+      '<div class="settled-item">第 ' + (i + 1) + ' 名已确定：<b>' + c.name + '</b></div>'
+    ).join("");
+  } else {
+    wrap.style.display = "none";
+    tip.innerHTML = "";
+  }
+}
+
+function remainingCount(){
+  let n = 0;
+  (function count(node){ node.children.forEach(c => { n++; count(c); }); })(state.root);
+  return n;
+}
+
+/* ===== 动作 ===== */
+function backup(){
+  state.stack.push(snapshot());
+}
+
+function afterAction(){
+  if (getNextPair(false)){
+    renderArena();
+  } else {
+    renderResult();
+  }
+  saveProgress();
+}
+
+function selectChar(index){
+  if (!state.pair) return;
+  backup();
+  state.pair[index].add(state.pair[1 - index], false);
+  state.done++;
+  afterAction();
+}
+
+function pick(side){ selectChar(side); }
+
+function tie(){
+  if (!state.pair) return;
+  backup();
+  const [a, b] = state.pair;
+  a.add(b, true);
+  b.isEven = true;
+  state.done++;
+  afterAction();
+}
+
+function exclude(indices){
+  if (!state.pair) return;
+  backup();
+  indices.forEach(i => state.pair[i].remove());
+  state.done++;
+  afterAction();
+}
+
+function undo(){
+  if (state.stack.length === 0) return;
+  const last = state.stack.pop();
+  restoreSnapshot(last);
+  renderArena();
+  saveProgress();
+}
+
+function randomPick(){
+  if (!state.pair) return;
+  selectChar(Math.floor(Math.random() * 2));
+}
+
+function randomAll(){
+  if (!state.pair) return;
+  backup();
+  while (true){
+    let index = Math.floor(Math.random() * 2);
+    state.pair[index].add(state.pair[1 - index], false);
+    state.done++;
+    if (!getNextPair(false)) break;
+  }
+  saveProgress();
+  renderResult();
+}
+
+/* 键盘选择 */
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("view-battle").classList.contains("active")) return;
+  if (e.key === "ArrowLeft"){ e.preventDefault(); pick(0); }
+  else if (e.key === "ArrowRight"){ e.preventDefault(); pick(1); }
+  else if (e.key === " " || e.key === "Spacebar"){ e.preventDefault(); tie(); }
+  else if (e.key === "Backspace"){ e.preventDefault(); undo(); }
+});
+
+document.getElementById("drawBtn").addEventListener("click", tie);
+document.getElementById("undoBtn").addEventListener("click", undo);
+document.getElementById("excludeBothBtn").addEventListener("click", () => exclude([0, 1]));
+document.getElementById("randomBtn").addEventListener("click", randomPick);
+document.getElementById("randomAllBtn").addEventListener("click", randomAll);
+
+/* ===== 排名：前序遍历排序树 ===== */
+function flatten(node, out){
+  out.push(node);
+  node.children.forEach(c => flatten(c, out));
+}
+
+function orderedChars(){
+  const out = [];
+  state.root.children.forEach(c => flatten(c, out));
+  return out;
+}
+
+function rankCardHTML(c, rank){
+  const cls = rank === 1 ? "top1" : rank === 2 ? "top2" : rank === 3 ? "top3" : "";
+  const big = rank <= 2 ? " big" : "";
+  return (
+    '<div class="rank-card ' + cls + big + '">' +
+      '<div class="badge">' + rank + '</div>' +
+      '<div class="avatar"><img src="' + c.img + '" alt="' + c.name + '" onerror="this.style.display=\'none\'"></div>' +
+      '<div class="name">' + c.name + '</div>' +
+      '<div class="tag">' + c.tag + ' · ' + catLabel(c.cat) + '</div>' +
+    '</div>'
+  );
+}
+
+function renderResult(){
+  const ordered = orderedChars();
+  const n = state.ranknum === 0 ? ordered.length : Math.min(state.ranknum, ordered.length);
+  // 并列名次：isEven 节点沿用其父节点名次
+  const ranks = [];
+  let prevRoot = null, rank = 0;
+  ordered.forEach((c, i) => {
+    if (c.isEven && c.parent && ranks.length){
+      ranks.push(ranks[ranks.length - 1]);
+    } else {
+      rank = i + 1;
+      ranks.push(rank);
+    }
+  });
+  const slice = ordered.slice(0, n);
+  const sliceRanks = ranks.slice(0, n);
+
+  const label = state.ranknum === 0 ? "完整排名" : "前 " + state.ranknum + " 名";
+  document.getElementById("resultSummary").textContent =
+    label + " · 已对比 " + state.done + " 次 · 参与 " + selectedChars().length + " 位";
+  document.getElementById("topList").innerHTML =
+    slice.map((c, i) => rankCardHTML(c, sliceRanks[i])).join("");
+  showView("result");
+  clearProgress();
+}
+
+/* ===== 设置 / 进度持久化 ===== */
+function saveSettings(){
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ranknum: state.ranknum, cats: state.cats }));
+  } catch (e){}
+}
+function loadSettings(){
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw){
+      const s = JSON.parse(raw);
+      if (s.ranknum !== undefined) state.ranknum = s.ranknum;
+      if (s.cats) state.cats = Object.assign(state.cats, s.cats);
+    }
+  } catch (e){}
+}
+function saveProgress(){
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(snapshot()));
+  } catch (e){}
+}
+function clearProgress(){
+  try { localStorage.removeItem(PROGRESS_KEY); } catch (e){}
+}
+function loadProgress(){
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    if (!raw) return false;
+    const snap = JSON.parse(raw);
+    if (!snap || !snap.root) return false;
+    restoreSnapshot(snap);
+    return true;
+  } catch (e){ return false; }
+}
+
+/* ===== 开始页：分类勾选 ===== */
+function renderCatGroup(){
+  const group = document.getElementById("catGroup");
+  group.innerHTML = CATS.map(c => {
+    const count = chars.filter(x => x.cat === c.key).length;
+    const checked = state.cats[c.key] ? "checked" : "";
+    return (
+      '<label class="cat-check' + (state.cats[c.key] ? "" : " off") + '" data-cat="' + c.key + '">' +
+        '<input type="checkbox" ' + checked + '>' +
+        '<span class="cat-name">' + c.label + '</span>' +
+        '<span class="cat-num">' + count + ' 人</span>' +
+      '</label>'
+    );
+  }).join("");
+  group.querySelectorAll(".cat-check").forEach(el => {
+    const key = el.dataset.cat;
+    el.querySelector("input").addEventListener("change", () => {
+      state.cats[key] = el.querySelector("input").checked;
+      el.classList.toggle("off", !state.cats[key]);
+      saveSettings();
+      updateTotal();
+    });
+  });
+}
+
+function updateTotal(){
+  document.getElementById("totalCount").textContent = selectedChars().length;
+}
+
+/* ===== 流程控制 ===== */
+function newGame(){
+  const pool = selectedChars();
+  state.root = new SortNode({ id:-1, tag:"", name:"", img:"", cat:"" });
+  pool.forEach(c => state.root.add(new SortNode(c), false));
+  shuffle(state.root.children);
+  state.done = 0;
+  state.stack = [];
+  state.currentRank = 0;
+  state.pair = null;
+}
+
+document.getElementById("startBtn").addEventListener("click", () => {
+  if (selectedChars().length < 2){
+    alert("请至少勾选两个分类 / 角色再开始。");
+    return;
+  }
+  clearProgress();
+  newGame();
+  showView("battle");
+  if (getNextPair(false)) renderArena();
+  else renderResult();
+  saveProgress();
+});
+
+document.getElementById("resumeBtn").addEventListener("click", () => {
+  if (!state.root) loadProgress();
+  showView("battle");
+  if (state.pair) renderArena();
+  else if (getNextPair(false)) renderArena();
+  else renderResult();
+});
+
+document.getElementById("earlyEndBtn").addEventListener("click", () => renderResult());
+
+document.getElementById("restartBtn").addEventListener("click", () => {
+  clearProgress();
+  state.done = 0; state.stack = []; state.pair = null; state.root = null;
+  document.querySelectorAll(".play-opt").forEach(x => x.classList.remove("selected"));
+  document.querySelector('.play-opt[data-n="' + state.ranknum + '"]').classList.add("selected");
+  showView("start");
+  refreshResumeBtn();
+});
+
+/* 榜单规格选择 */
+document.querySelectorAll(".play-opt").forEach(el => {
+  el.addEventListener("click", () => {
+    document.querySelectorAll(".play-opt").forEach(x => x.classList.remove("selected"));
+    el.classList.add("selected");
+    state.ranknum = parseInt(el.dataset.n, 10);
+    saveSettings();
+  });
+});
+
+function refreshResumeBtn(){
+  const has = (function(){
+    try { return !!localStorage.getItem(PROGRESS_KEY); } catch (e){ return false; }
+  })();
+  document.getElementById("resumeBtn").style.display = has ? "block" : "none";
+}
+
+/* ===== 初始化 ===== */
+loadSettings();
+// 回填榜单规格 UI
+document.querySelectorAll(".play-opt").forEach(x => x.classList.remove("selected"));
+const matched = document.querySelector('.play-opt[data-n="' + state.ranknum + '"]');
+if (matched) matched.classList.add("selected"); else document.querySelector('.play-opt[data-n="7"]').classList.add("selected");
+renderCatGroup();
+updateTotal();
+refreshResumeBtn();
+</script>
+</body>
+</html>
